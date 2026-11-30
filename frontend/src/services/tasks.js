@@ -83,3 +83,8 @@ export async function completeTask(id) {
   const payload = await apiFetch(`/tasks/${id}/complete`, { method: 'PATCH' });
   return mapTask(payload.data);
 }
+
+export async function getTask(id) {
+  const payload = await apiFetch(`/tasks/${id}`);
+  return mapTask(payload.data);
+}
