@@ -1,0 +1,85 @@
+// src/services/tasks.js
+import { apiFetch } from './api';
+
+// --- Mappers: backend Task shape -> shape the UI components already expect ---
+
+const PRIORITY_FROM_LEVEL = { HIGH: 'high', MEDIUM: 'medium', LOW: 'low' };
+const DUE_RANK = { Today: 0, Tomorrow: 1, 'This week': 2 };
+
+// Turn an ISO deadline into the short label your TaskCard shows ("Today", etc.).
+function formatDue(deadline) {
+  if (!deadline) return 'No deadline';
+  const d = new Date(deadline);
+  const now = new Date();
+  const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate());
+  const days = Math.round((startOf(d) - startOf(now)) / 86400000);
+  if (days < 0) return 'Overdue';
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  if (days <= 7) return 'This week';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function mapMicroStep(step) {
+  return {
+    id: step.id,
+    title: step.title,
+    desc: step.description ?? '',
+    minutes: step.estimatedMinutes,
+    order: step.order,
+    done: step.isCompleted,
+  };
+}
+
+// Maps one backend Task into the object your TaskCard / Focus read.
+export function mapTask(task) {
+  const steps = (task.microSteps ?? []).map(mapMicroStep);
+  const due = formatDue(task.deadline);
+  return {
+    id: task.id,
+    title: task.title,
+    desc: task.description ?? '',
+    category: task.category ?? 'Task',
+    minutes: task.estimatedMinutes,
+    due,
+    dueRank: DUE_RANK[due] ?? 3,
+    priority: PRIORITY_FROM_LEVEL[task.priorityLevel] ?? 'medium',
+    plant: task.id, // Plant.jsx hashes this to pick an image
+    steps,
+    done: task.progress?.completedSteps ?? 0,
+    next: task.nextMicroStep?.title ?? 'All steps done',
+    status: task.status,
+    isCompleted: task.isCompleted,
+    // keep accent consistent with the old mock palette by priority
+    accent:
+      task.priorityLevel === 'HIGH'
+        ? 'var(--vermilion)'
+        : task.priorityLevel === 'MEDIUM'
+          ? 'var(--yellow)'
+          : 'var(--green)',
+  };
+}
+
+// --- API calls ---
+
+// Task 1: Brain dump -> returns the created tasks (already mapped).
+export async function submitBrainDump(text, timezone) {
+  const payload = await apiFetch('/brain-dump', {
+    method: 'POST',
+    body: { text, ...(timezone ? { timezone } : {}) },
+  });
+  return (payload.data ?? []).map(mapTask);
+}
+
+// Task 2: list tasks (already mapped).
+export async function listTasks(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  const payload = await apiFetch(`/tasks${query ? `?${query}` : ''}`);
+  return (payload.data ?? []).map(mapTask);
+}
+
+// Task 3: mark a task complete -> returns the updated task (mapped).
+export async function completeTask(id) {
+  const payload = await apiFetch(`/tasks/${id}/complete`, { method: 'PATCH' });
+  return mapTask(payload.data);
+}
