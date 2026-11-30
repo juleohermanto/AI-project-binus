@@ -152,7 +152,9 @@ export default function Today() {
                     task={t}
                     isCompleting={completingId === t.id}
                     onOpen={(task) => navigate(`/focus/${task.id}`)}
-                    onEdit={(task) => console.log('edit', task.id)}
+                    onEdit={() => {
+                      // TODO: wire task editing to PATCH /tasks/:id
+                    }}
                     onDelete={(task) => setTasks((all) => all.filter((x) => x.id !== task.id))}
                     onComplete={handleComplete}
                   />

@@ -27,17 +27,17 @@
 .task-card .progress { background: var(--off-white-border); }
 .task-card__next { margin-top: 28px; font-size: 11px; color: var(--muted); }
 
-.task-card__complete {
-  color: var(--sage) !important;
-  border-color: var(--light-sage) !important;
-  background: var(--light-sage) !important;
+.task-card__actions button.task-card__complete {
+  color: var(--sage);
+  border-color: var(--light-sage);
+  background: var(--light-sage);
 }
-.task-card__complete:hover:not(:disabled) {
-  background: var(--sage) !important;
-  color: #fff !important;
-  border-color: var(--sage) !important;
+.task-card__actions button.task-card__complete:hover:not(:disabled) {
+  background: var(--sage);
+  color: #fff;
+  border-color: var(--sage);
 }
-.task-card__complete:disabled {
+.task-card__actions button.task-card__complete:disabled {
   cursor: default;
   opacity: 0.55;
 }
