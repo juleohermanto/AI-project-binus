@@ -27,3 +27,24 @@
   .today__layout { grid-template-columns: 1fr; }
   .today__grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); row-gap: 90px; }
 }
+
+.today__loading {
+  display: flex;
+  justify-content: center;
+  padding: 60px 0;
+}
+.today__empty {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.today__error {
+  margin: 4px 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(217, 107, 67, 0.1);
+  border: 1px solid rgba(217, 107, 67, 0.3);
+  color: var(--vermilion);
+  font-size: 13px;
+}
