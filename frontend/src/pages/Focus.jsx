@@ -3,7 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Check, Pause, Play, Volume2 } from 'lucide-react';
 import Header from '../components/Header';
 import Plant from '../components/Plant';
-import { tasks } from '../data/tasks';
+import Spinner from '../components/Spinner';
+import { getTask } from '../services/tasks';
+import { ApiError } from '../services/api';
 import './Focus.css';
 
 const STEP_SECONDS = 10 * 60;
@@ -35,20 +37,79 @@ function useBrownNoise(on) {
 export default function Focus() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const task = tasks.find((t) => t.id === id) ?? tasks[0];
-  const total = task.steps.length;
 
-  const [current, setCurrent] = useState(task.done);
+  const [task, setTask] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [current, setCurrent] = useState(0);
   const [seconds, setSeconds] = useState(STEP_SECONDS);
-  const [running, setRunning] = useState(true);
+  const [running, setRunning] = useState(false);
   const [noise, setNoise] = useState(false);
   useBrownNoise(noise);
 
+  // Load the task from the API.
   useEffect(() => {
-    if (!running) return;
+    let active = true;
+    (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await getTask(id);
+        if (!active) return;
+        setTask(data);
+        setCurrent(data.done ?? 0); // resume at first unfinished step
+        setRunning(true);
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof ApiError && err.status === 404
+              ? 'This task could not be found.'
+              : err instanceof ApiError
+                ? err.message
+                : 'Could not load this task.'
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [id]);
+
+  // Countdown — only runs once a task is loaded and the timer is running.
+  useEffect(() => {
+    if (!running || !task) return;
     const t = setInterval(() => setSeconds((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(t);
-  }, [running]);
+  }, [running, task]);
+
+  if (loading) {
+    return (
+      <>
+        <Header />
+        <main className="focus page">
+          <div className="focus__loading"><Spinner size={24} label="Loading your focus session…" /></div>
+        </main>
+      </>
+    );
+  }
+
+  if (error || !task) {
+    return (
+      <>
+        <Header />
+        <main className="focus page">
+          <div className="focus__error">
+            <p>{error ?? 'Task unavailable.'}</p>
+            <button className="btn btn--primary" onClick={() => navigate('/')}>Back to today</button>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  const total = task.steps.length;
 
   const completeStep = () => {
     if (current + 1 >= total) return navigate('/');
@@ -93,13 +154,13 @@ export default function Focus() {
               <span>STEP <b>{current + 1}</b> OF {total}</span>
               <span>{current} / {total} completed</span>
             </div>
-            <div className="progress"><span style={{ width: `${(current / total) * 100}%` }} /></div>
+            <div className="progress"><span style={{ width: `${total ? (current / total) * 100 : 0}%` }} /></div>
 
             <ol className="timeline">
               {visible.map((s) => {
                 const status = s.index < current ? 'done' : s.index === current ? 'current' : 'next';
                 return (
-                  <li key={s.index} className={`timeline__item is-${status}`}>
+                  <li key={s.id ?? s.index} className={`timeline__item is-${status}`}>
                     <span className="timeline__marker">
                       {status === 'done' && <Check size={18} />}
                       {status === 'current' && <i />}
