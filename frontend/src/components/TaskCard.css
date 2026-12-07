@@ -26,23 +26,3 @@
 .task-card__meta { display: flex; justify-content: space-between; margin: 22px 0 8px; font-size: 11px; color: var(--muted); }
 .task-card .progress { background: var(--off-white-border); }
 .task-card__next { margin-top: 28px; font-size: 11px; color: var(--muted); }
-
-.task-card__actions button.task-card__complete {
-  color: var(--sage);
-  border-color: var(--light-sage);
-  background: var(--light-sage);
-}
-.task-card__actions button.task-card__complete:hover:not(:disabled) {
-  background: var(--sage);
-  color: #fff;
-  border-color: var(--sage);
-}
-.task-card__actions button.task-card__complete:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-
-/* Completed card state */
-.task-card.is-done { opacity: 0.72; }
-.task-card.is-done .task-card__title { text-decoration: line-through; text-decoration-color: var(--muted); }
-.task-card.is-done .task-card__next { color: var(--sage); }
