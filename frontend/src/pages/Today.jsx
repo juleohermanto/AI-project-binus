@@ -1,73 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Flag, Calendar, ChevronDown } from 'lucide-react';
 import Header from '../components/Header';
 import CalendarPanel from '../components/CalendarPanel';
 import AiPanel from '../components/AiPanel';
 import TaskCard from '../components/TaskCard';
-import Spinner from '../components/Spinner';
-import { listTasks, submitBrainDump, completeTask } from '../services/tasks';
-import { ApiError } from '../services/api';
+import { tasks as initialTasks } from '../data/tasks';
 import './Today.css';
 
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
 
 export default function Today() {
   const navigate = useNavigate();
-  const [tasks, setTasks] = useState([]);
+  const [tasks, setTasks] = useState(initialTasks);
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('due');
-
-  const [loading, setLoading] = useState(true);   // initial task load
-  const [sending, setSending] = useState(false);  // brain dump in flight
-  const [completingId, setCompletingId] = useState(null); // which task is completing
-  const [error, setError] = useState(null);
-
-  // Task 2: load tasks from the API on mount.
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await listTasks();
-        if (active) setTasks(data);
-      } catch (err) {
-        if (active) setError(err instanceof ApiError ? err.message : 'Could not load tasks.');
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => { active = false; };
-  }, []);
-
-  // Task 1: brain dump -> create tasks -> prepend to the list.
-  const handleBrainDump = async (text) => {
-    setSending(true);
-    setError(null);
-    try {
-      const created = await submitBrainDump(text);
-      setTasks((prev) => [...created, ...prev]);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not process your brain dump.');
-    } finally {
-      setSending(false);
-    }
-  };
-
-  // Task 3: mark a task complete.
-  const handleComplete = async (task) => {
-    setCompletingId(task.id);
-    setError(null);
-    try {
-      const updated = await completeTask(task.id);
-      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not complete the task.');
-    } finally {
-      setCompletingId(null);
-    }
-  };
 
   const counts = {
     all: tasks.length,
@@ -102,7 +49,7 @@ export default function Today() {
         <div className="today__layout">
           <aside>
             <CalendarPanel plannedCount={tasks.length} />
-            <AiPanel onSubmit={handleBrainDump} sending={sending} />
+            <AiPanel onSubmit={(text) => console.log('AI request:', text)} />
           </aside>
 
           <section>
@@ -138,29 +85,17 @@ export default function Today() {
               </label>
             </div>
 
-            {error && <p className="today__error" role="alert">{error}</p>}
-
-            {loading ? (
-              <div className="today__loading"><Spinner size={22} label="Loading your tasks…" /></div>
-            ) : visible.length === 0 ? (
-              <p className="today__empty">No tasks yet. Try a brain dump to get started.</p>
-            ) : (
-              <div className="today__grid">
-                {visible.map((t) => (
-                  <TaskCard
-                    key={t.id}
-                    task={t}
-                    isCompleting={completingId === t.id}
-                    onOpen={(task) => navigate(`/focus/${task.id}`)}
-                    onEdit={() => {
-                      // TODO: wire task editing to PATCH /tasks/:id
-                    }}
-                    onDelete={(task) => setTasks((all) => all.filter((x) => x.id !== task.id))}
-                    onComplete={handleComplete}
-                  />
-                ))}
-              </div>
-            )}
+            <div className="today__grid">
+              {visible.map((t) => (
+                <TaskCard
+                  key={t.id}
+                  task={t}
+                  onOpen={(task) => navigate(`/focus/${task.id}`)}
+                  onEdit={(task) => console.log('edit', task.id)}
+                  onDelete={(task) => setTasks((all) => all.filter((x) => x.id !== task.id))}
+                />
+              ))}
+            </div>
           </section>
         </div>
       </main>
