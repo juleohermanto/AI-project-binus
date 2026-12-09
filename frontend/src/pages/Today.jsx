@@ -96,7 +96,10 @@ export default function Today() {
       <main className="page today">
         <section className="today__hero">
           <h1 className="serif">A little progress, every day.</h1>
-          <p>Three tasks. One small step at a time. You’ve got this.</p>
+          <p>
+            {tasks.length > 0 && `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}. `}
+            One small step at a time. You’ve got this.
+          </p>
         </section>
 
         <div className="today__layout">

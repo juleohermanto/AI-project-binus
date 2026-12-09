@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import { Leaf, HelpCircle, Settings, User, Lock } from 'lucide-react';
+import { Leaf, HelpCircle, User, Lock } from 'lucide-react';
+import SettingsMenu from './SettingsMenu';
 import './Header.css';
 
 const links = [
@@ -15,7 +16,7 @@ export default function Header({ locked = false }) {
     <header className="header">
       <div className="header__brand">
         <span className="header__logo"><Leaf size={20} /></span>
-        <span className="header__name">tumbuh</span>
+        <span className="header__name">sekarin</span>
         <span className="header__tagline">Room for one small step</span>
       </div>
 
@@ -41,7 +42,7 @@ export default function Header({ locked = false }) {
           <span className="header__date">{today}</span>
         )}
         <button className="header__icon" aria-label="Help"><HelpCircle size={18} /></button>
-        <button className="header__icon" aria-label="Settings"><Settings size={18} /></button>
+        <SettingsMenu />
         <button className="header__account"><User size={14} /> Account</button>
       </div>
     </header>

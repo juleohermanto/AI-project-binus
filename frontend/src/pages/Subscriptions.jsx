@@ -25,6 +25,7 @@ const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
 export default function Subscriptions() {
   const [yearly, setYearly] = useState(false);
+  const [selected, setSelected] = useState('grow'); // default highlight
 
   return (
     <>
@@ -49,7 +50,14 @@ export default function Subscriptions() {
             {plans.map((p) => {
               const price = yearly ? p.monthly * 0.8 : p.monthly;
               return (
-                <article key={p.id} className={`plan${p.featured ? ' is-featured' : ''}`}>
+                <article
+                  key={p.id}
+                  className={`plan${selected === p.id ? ' is-featured' : ''}`}
+                  onClick={() => setSelected(p.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSelected(p.id)}
+                >
                   <span className="chip plan__tag">{p.tag}</span>
                   <h2 className="serif">{p.name}</h2>
                   <p className="plan__tagline">{p.tagline}</p>
@@ -63,7 +71,7 @@ export default function Subscriptions() {
                       <li key={f}><Check size={14} /> {f}</li>
                     ))}
                   </ul>
-                  <button className={`btn${p.featured ? ' btn--primary' : ''}`} disabled={p.current}>{p.cta}</button>
+                  <button className={`btn${selected === p.id ? ' btn--primary' : ''}`} disabled={p.current}>{p.cta}</button>
                 </article>
               );
             })}

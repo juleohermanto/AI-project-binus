@@ -6,6 +6,7 @@ import Plant from '../components/Plant';
 import Spinner from '../components/Spinner';
 import { getTask } from '../services/tasks';
 import { ApiError } from '../services/api';
+import useSettings from '../hooks/useSettings';
 import './Focus.css';
 
 const STEP_SECONDS = 10 * 60;
@@ -37,6 +38,7 @@ function useBrownNoise(on) {
 export default function Focus() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { settings } = useSettings();
 
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -45,7 +47,7 @@ export default function Focus() {
   const [current, setCurrent] = useState(0);
   const [seconds, setSeconds] = useState(STEP_SECONDS);
   const [running, setRunning] = useState(false);
-  const [noise, setNoise] = useState(false);
+  const [noise, setNoise] = useState(settings.focusSoundDefault);
   useBrownNoise(noise);
 
   // Load the task from the API.

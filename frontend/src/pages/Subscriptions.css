@@ -10,7 +10,7 @@
 .toggle button.is-on { background: #fff; color: var(--dark-sage); }
 
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.plan { display: flex; flex-direction: column; padding: 16px 20px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.plan { display: flex; flex-direction: column; padding: 16px 20px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
 .plan.is-featured { border: 2px solid var(--sage); }
 .plan__tag { align-self: flex-start; font-size: 9px; letter-spacing: .03em; padding: 4px 9px; background: var(--off-white-border); color: var(--sage); }
 .plan.is-featured .plan__tag { background: var(--light-sage); }
