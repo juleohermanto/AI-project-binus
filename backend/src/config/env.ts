@@ -28,9 +28,10 @@ const envSchema = z.object({
 
   AI_PROVIDER: z.enum(['gemini', 'mock']).default('gemini'),
   GEMINI_API_KEY: z.string().default(''),
-  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
+  GEMINI_FALLBACK_MODEL: z.string().default('gemini-3.5-flash'),
   GEMINI_API_BASE_URL: z.string().url().default('https://generativelanguage.googleapis.com'),
-  AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(45000),
+  AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(15000),
 
   APP_TIMEZONE: z
     .string()

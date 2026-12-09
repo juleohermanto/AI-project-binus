@@ -29,6 +29,7 @@ export function getAiProvider(): AiProvider {
     env.GEMINI_MODEL,
     env.GEMINI_API_BASE_URL,
     env.AI_TIMEOUT_MS,
+    env.GEMINI_FALLBACK_MODEL,
   );
 
   return cachedProvider;
