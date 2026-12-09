@@ -18,8 +18,14 @@ interface GeminiResponse {
   };
 }
 
+const TRANSIENT_STATUS_CODES = new Set([500, 502, 503, 504]);
+
 function truncate(value: string, maxLength: number): string {
   return value.length <= maxLength ? value : `${value.slice(0, maxLength)}...`;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export class GeminiAiProvider implements AiProvider {
@@ -30,107 +36,171 @@ export class GeminiAiProvider implements AiProvider {
     readonly model: string,
     private readonly baseUrl: string,
     private readonly timeoutMs: number,
+    private readonly fallbackModel?: string,
   ) {}
 
-  async generate(request: AiGenerationRequest): Promise<string> {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
+  private async generateWithModel(
+    targetModel: string,
+    request: AiGenerationRequest,
+  ): Promise<string> {
+    const cleanModel = targetModel.replace(/^models\//, '');
+    const url = `${this.baseUrl.replace(/\/+$/, '')}/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent`;
+    const maxAttempts = 2;
+    let lastError: AppError | undefined;
 
-    try {
-      const url = `${this.baseUrl.replace(/\/+$/, '')}/v1beta/models/${encodeURIComponent(this.model)}:generateContent`;
-
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': this.apiKey,
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: request.systemPrompt }],
-          },
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: request.userPrompt }],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.2,
-            topP: 0.95,
-            maxOutputTokens: 8192,
-            responseMimeType: 'application/json',
-          },
-        }),
-        signal: controller.signal,
-      });
-
-      const rawBody = await response.text();
-
-      if (!response.ok) {
-        let upstreamMessage: string | undefined;
-
-        try {
-          const parsed = JSON.parse(rawBody) as { error?: { message?: string } };
-          upstreamMessage = parsed.error?.message;
-        } catch {
-          upstreamMessage = undefined;
-        }
-
-        throw new AppError(
-          502,
-          'AI_UPSTREAM_ERROR',
-          upstreamMessage
-            ? `Gemini API: ${truncate(upstreamMessage, 300)}`
-            : `Gemini API merespons dengan status ${response.status}`,
-        );
-      }
-
-      let payload: GeminiResponse;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
 
       try {
-        payload = JSON.parse(rawBody) as GeminiResponse;
-      } catch {
-        throw new AppError(502, 'AI_INVALID_RESPONSE', 'Respons Gemini bukan JSON yang valid');
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': this.apiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: request.systemPrompt }],
+            },
+            contents: [
+              {
+                role: 'user',
+                parts: [{ text: request.userPrompt }],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.2,
+              topP: 0.95,
+              maxOutputTokens: 8192,
+              responseMimeType: 'application/json',
+            },
+          }),
+          signal: controller.signal,
+        });
+
+        const rawBody = await response.text();
+
+        if (!response.ok) {
+          if (response.status === 429) {
+            throw new AppError(
+              429,
+              'AI_RATE_LIMITED',
+              'Batas permintaan AI per menit tercapai. Tunggu 30–60 detik lalu coba lagi.',
+            );
+          }
+
+          let upstreamMessage: string | undefined;
+          try {
+            const parsed = JSON.parse(rawBody) as { error?: { message?: string } };
+            upstreamMessage = parsed.error?.message;
+          } catch {
+            upstreamMessage = undefined;
+          }
+
+          lastError = new AppError(
+            502,
+            'AI_UPSTREAM_ERROR',
+            upstreamMessage
+              ? `Gemini API (${cleanModel}): ${truncate(upstreamMessage, 300)}`
+              : `Gemini API (${cleanModel}) merespons dengan status ${response.status}`,
+          );
+
+          if (TRANSIENT_STATUS_CODES.has(response.status) && attempt < maxAttempts) {
+            await sleep(800);
+            continue;
+          }
+
+          throw lastError;
+        }
+
+        let payload: GeminiResponse;
+        try {
+          payload = JSON.parse(rawBody) as GeminiResponse;
+        } catch {
+          throw new AppError(502, 'AI_INVALID_RESPONSE', 'Respons Gemini bukan JSON yang valid');
+        }
+
+        if (payload.promptFeedback?.blockReason) {
+          throw new AppError(
+            502,
+            'AI_BLOCKED',
+            `Gemini menolak memproses input (${payload.promptFeedback.blockReason})`,
+          );
+        }
+
+        const candidate = payload.candidates?.[0];
+        if (candidate?.finishReason === 'SAFETY') {
+          throw new AppError(502, 'AI_BLOCKED', 'Gemini menolak memproses input karena kebijakan keamanan');
+        }
+
+        const text = (candidate?.content?.parts ?? [])
+          .filter((part) => part.thought !== true)
+          .map((part) => part.text ?? '')
+          .join('')
+          .trim();
+
+        if (!text) {
+          throw new AppError(502, 'AI_EMPTY_RESPONSE', 'Gemini tidak mengembalikan konten');
+        }
+
+        return text;
+      } catch (error) {
+        if (error instanceof AppError) {
+          if (error.code === 'AI_RATE_LIMITED' || error.code === 'AI_BLOCKED') {
+            throw error;
+          }
+          lastError = error;
+        } else if (
+          typeof error === 'object' &&
+          error !== null &&
+          'name' in error &&
+          error.name === 'AbortError'
+        ) {
+          lastError = new AppError(504, 'AI_TIMEOUT', `Permintaan ke ${cleanModel} melebihi batas waktu`);
+          if (attempt < maxAttempts) {
+            await sleep(800);
+            continue;
+          }
+        } else {
+          lastError = new AppError(502, 'AI_UPSTREAM_ERROR', `Gagal menghubungi Gemini API (${cleanModel})`);
+          if (attempt < maxAttempts) {
+            await sleep(800);
+            continue;
+          }
+        }
+
+        throw lastError;
+      } finally {
+        clearTimeout(timeout);
       }
-
-      if (payload.promptFeedback?.blockReason) {
-        throw new AppError(
-          502,
-          'AI_BLOCKED',
-          `Gemini menolak memproses input (${payload.promptFeedback.blockReason})`,
-        );
-      }
-
-      const candidate = payload.candidates?.[0];
-
-      if (candidate?.finishReason === 'SAFETY') {
-        throw new AppError(502, 'AI_BLOCKED', 'Gemini menolak memproses input karena kebijakan keamanan');
-      }
-
-      const text = (candidate?.content?.parts ?? [])
-        .filter((part) => part.thought !== true)
-        .map((part) => part.text ?? '')
-        .join('')
-        .trim();
-
-      if (!text) {
-        throw new AppError(502, 'AI_EMPTY_RESPONSE', 'Gemini tidak mengembalikan konten');
-      }
-
-      return text;
-    } catch (error) {
-      if (error instanceof AppError) {
-        throw error;
-      }
-
-      if (typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError') {
-        throw new AppError(504, 'AI_TIMEOUT', 'Permintaan ke Gemini melebihi batas waktu');
-      }
-
-      throw new AppError(502, 'AI_UPSTREAM_ERROR', 'Gagal menghubungi Gemini API');
-    } finally {
-      clearTimeout(timeout);
     }
+
+    throw lastError ?? new AppError(502, 'AI_UPSTREAM_ERROR', 'Gagal menghubungi Gemini API');
+  }
+
+  async generate(request: AiGenerationRequest): Promise<string> {
+    const models = Array.from(
+      new Set([this.model, this.fallbackModel].filter((m): m is string => Boolean(m && m.trim()))),
+    );
+
+    let firstError: unknown;
+
+    for (let i = 0; i < models.length; i++) {
+      try {
+        return await this.generateWithModel(models[i], request);
+      } catch (error) {
+        if (error instanceof AppError && (error.code === 'AI_RATE_LIMITED' || error.code === 'AI_BLOCKED')) {
+          throw error;
+        }
+        if (i === 0) {
+          firstError = error;
+        }
+      }
+    }
+
+    throw firstError instanceof Error
+      ? firstError
+      : new AppError(502, 'AI_UPSTREAM_ERROR', 'Gagal menghubungi Gemini API');
   }
 }
