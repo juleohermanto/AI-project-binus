@@ -1,6 +1,8 @@
 import { NavLink } from 'react-router-dom';
-import { HelpCircle, User, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import SettingsMenu from './SettingsMenu';
+import AccountMenu from './AccountMenu';
+import HelpMenu from './HelpMenu';
 import './Header.css';
 
 const links = [
@@ -41,9 +43,9 @@ export default function Header({ locked = false }) {
         ) : (
           <span className="header__date">{today}</span>
         )}
-        <button className="header__icon" aria-label="Help"><HelpCircle size={18} /></button>
+        <HelpMenu />
         <SettingsMenu />
-        <button className="header__account"><User size={14} /> Account</button>
+        <AccountMenu />
       </div>
     </header>
   );

@@ -1,0 +1,63 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { User, LogOut } from 'lucide-react';
+import { useAuth } from '../context/auth';
+import './AccountMenu.css';
+
+export default function AccountMenu() {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  // Close on outside click and on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const handleLogout = () => {
+    setOpen(false);
+    logout();
+    navigate('/login', { replace: true });
+  };
+
+  return (
+    <div className="account" ref={wrapRef}>
+      <button
+        className={`header__account account__trigger${open ? ' is-open' : ''}`}
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <User size={14} /> Account
+      </button>
+
+      {open && (
+        <div className="account__panel" role="dialog" aria-label="Account">
+          <div className="account__head">
+            <span className="account__avatar"><User size={18} /></span>
+            <div className="account__who">
+              <span className="account__name">{user?.email ?? 'Signed in'}</span>
+              <span className="account__sub">Your account</span>
+            </div>
+          </div>
+
+          <button className="account__item" onClick={handleLogout}>
+            <span className="account__item-icon"><LogOut size={16} /></span>
+            Log out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

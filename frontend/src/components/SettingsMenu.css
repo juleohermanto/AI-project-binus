@@ -15,7 +15,6 @@
   box-shadow: 0 12px 32px rgba(31, 61, 43, 0.14);
 }
 
-/* little pointer connecting the panel to the gear */
 .settings__panel::before {
   content: '';
   position: absolute;

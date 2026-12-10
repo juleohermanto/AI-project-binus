@@ -7,20 +7,18 @@
   font-size: 13px; font-weight: 500; color: var(--dark-sage);
 }
 
-.gp__inner { max-width: 1000px; margin: 0 auto; }
+.gp__inner { max-width: 1180px; margin: 0 auto; }
 
 .gp__layout {
   display: grid;
-  grid-template-columns: 310px 1fr;
-  gap: 48px;
+  grid-template-columns: 320px 1fr;
+  gap: 40px;
   align-items: start;
-  margin-top: -52px;
 }
 
 /* ── Left card ── */
 .gp__card {
   position: sticky; top: 28px;
-  margin-top: 52px;
   padding: 18px;
   background: var(--card);
   border: 1px solid var(--line);
