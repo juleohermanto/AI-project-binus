@@ -1,0 +1,103 @@
+.gp { padding-top: 28px; padding-bottom: 64px; }
+
+.gp__back {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 40px; padding: 0 18px; margin-top: 24px; margin-bottom: 20px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff;
+  font-size: 13px; font-weight: 500; color: var(--dark-sage);
+}
+
+.gp__inner { max-width: 1000px; margin: 0 auto; }
+
+.gp__layout {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 48px;
+  align-items: start;
+  margin-top: -52px;
+}
+
+/* ── Left card ── */
+.gp__card {
+  position: sticky; top: 28px;
+  margin-top: 52px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.gp__art {
+  display: flex; align-items: flex-end; justify-content: center;
+  height: 270px; padding-bottom: 18px; border-radius: 12px; overflow: hidden;
+  background: var(--light-sage);
+}
+.gp__art.is-locked { background: linear-gradient(160deg, #24402f, #15271c); }
+
+/* collection-themed panel (owned) */
+.gp--the-little-greens .gp__art:not(.is-locked) { background: #E8F3EC; }
+.gp--the-desert-collection .gp__art:not(.is-locked) { background: #EFE3D2; }
+.gp--the-blooming-garden .gp__art:not(.is-locked) { background: #F6E3E6; }
+.gp--the-enchanted-collection .gp__art:not(.is-locked) { background: #ECE6F3; }
+
+.gp__silhouette img { filter: brightness(0) blur(4px); opacity: 0.5; }
+.gp__silhouette span[aria-hidden="true"] { display: none; }
+
+.gp__name { margin-top: 22px; font-size: 32px; line-height: 1.1; color: var(--dark-sage); }
+.gp__meta { margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+.gp__barrow { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+.gp__bar { flex: 1; height: 6px; background: var(--off-white-border); }
+.gp__count { font-size: 14px; color: var(--dark-sage); }
+.gp__hint { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+/* ── Right journey ── */
+.gp__journey-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px; }
+.gp__journey-head h1 { font-size: 32px; }
+.gp__journey-head span { font-size: 13px; color: var(--muted); }
+
+.gp__error {
+  margin-bottom: 16px; padding: 10px 14px; border-radius: 10px;
+  background: rgba(217, 107, 67, 0.1); border: 1px solid rgba(217, 107, 67, 0.3);
+  color: var(--vermilion); font-size: 13px;
+}
+.gp__loading { display: flex; justify-content: center; padding: 60px 0; }
+
+.gp__timeline { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.gp__timeline::before {
+  content: ''; position: absolute; left: 16px; top: 18px; bottom: 18px; width: 2px; background: var(--line);
+}
+.gp__row { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 20px; align-items: start; }
+.gp__node {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sage); color: #fff; z-index: 1; margin-top: 4px;
+}
+.gp__rowcard { padding: 20px 22px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.gp__rowtop { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.gp__rowtop h3 { font-size: 16px; font-weight: 500; color: var(--dark-sage); }
+.gp__date { font-size: 12px; color: var(--muted); flex: none; }
+.gp__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.gp__chips .chip { background: var(--off-white-border); color: var(--muted); }
+
+/* ── Empty state ── */
+.gp__empty {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 16px; padding: 72px 28px;
+  border: 1.5px dashed var(--line); border-radius: 16px;
+}
+.gp__empty-icon {
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--light-sage); color: var(--sage);
+}
+.gp__empty h3 { font-size: 24px; color: var(--dark-sage); }
+.gp__empty p { font-size: 13px; line-height: 1.7; color: var(--muted); }
+.gp__empty .btn { margin-top: 10px; }
+
+.gp__notfound {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 80px 0;
+}
+
+@media (max-width: 860px) {
+  .gp__layout { grid-template-columns: 1fr; }
+  .gp__card { position: static; }
+}

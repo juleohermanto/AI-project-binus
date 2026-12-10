@@ -47,9 +47,11 @@ export function mapTask(task) {
     plant: task.id, // Plant.jsx hashes this to pick an image
     steps,
     done: task.progress?.completedSteps ?? 0,
+    totalSteps: task.progress?.totalSteps ?? steps.length,
     next: task.nextMicroStep?.title ?? 'All steps done',
     status: task.status,
     isCompleted: task.isCompleted,
+    completedAt: task.completedAt ?? null,
     // keep accent consistent with the old mock palette by priority
     accent:
       task.priorityLevel === 'HIGH'

@@ -1,4 +1,4 @@
-.garden { padding-top: 42px; }
+.page.garden { padding-top: 40px; }
 
 .garden__head {
   display: flex;
@@ -64,24 +64,19 @@
   overflow: hidden;
 }
 
-/* Per-collection panel colours (owned cards only) */
-.gcard--the-little-greens .gcard__art { background: #E8F3EC; }       /* soft sage green */
-.gcard--the-desert-collection .gcard__art { background: #EFE3D2; }   /* soft sand/brown */
-.gcard--the-blooming-garden .gcard__art { background: #F6E3E6; }     /* soft blossom pink */
-.gcard--the-enchanted-collection .gcard__art { background: #ECE6F3; } /* soft lavender */
+.gcard--the-little-greens .gcard__art { background: #E8F3EC; }     
+.gcard--the-desert-collection .gcard__art { background: #EFE3D2; } 
+.gcard--the-blooming-garden .gcard__art { background: #F6E3E6; }
+.gcard--the-enchanted-collection .gcard__art { background: #ECE6F3; } 
 
-/* Locked cards stay dark regardless of collection */
 .gcard.is-locked .gcard__art {
   background: linear-gradient(160deg, #24402f, #15271c);
 }
 
-/* Locked silhouette: real plant shape kept, but blurred so the outline
-   stays readable while inner detail is hard to make out. */
 .gcard__silhouette img {
   filter: brightness(0) blur(4px);
   opacity: 0.5;
 }
-/* hide the drop-shadow blob the Plant component draws, so only the plant shows */
 .gcard__silhouette span[aria-hidden="true"] { display: none; }
 
 .gcard__name {

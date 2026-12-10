@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Leaf, HelpCircle, User, Lock } from 'lucide-react';
+import { HelpCircle, User, Lock } from 'lucide-react';
 import SettingsMenu from './SettingsMenu';
 import './Header.css';
 
@@ -15,7 +15,7 @@ export default function Header({ locked = false }) {
   return (
     <header className="header">
       <div className="header__brand">
-        <span className="header__logo"><Leaf size={20} /></span>
+        <span className="header__logo"><img src="/image.png" alt="sekarin logo" /></span>
         <span className="header__name">sekarin</span>
         <span className="header__tagline">Room for one small step</span>
       </div>

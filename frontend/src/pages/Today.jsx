@@ -18,12 +18,11 @@ export default function Today() {
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('due');
 
-  const [loading, setLoading] = useState(true);   // initial task load
-  const [sending, setSending] = useState(false);  // brain dump in flight
-  const [completingId, setCompletingId] = useState(null); // which task is completing
+  const [loading, setLoading] = useState(true); 
+  const [sending, setSending] = useState(false);  
+  const [completingId, setCompletingId] = useState(null); 
   const [error, setError] = useState(null);
 
-  // Task 2: load tasks from the API on mount.
   useEffect(() => {
     let active = true;
     (async () => {
@@ -41,7 +40,6 @@ export default function Today() {
     return () => { active = false; };
   }, []);
 
-  // Task 1: brain dump -> create tasks -> prepend to the list.
   const handleBrainDump = async (text) => {
     setSending(true);
     setError(null);
@@ -55,7 +53,6 @@ export default function Today() {
     }
   };
 
-  // Task 3: mark a task complete.
   const handleComplete = async (task) => {
     setCompletingId(task.id);
     setError(null);
