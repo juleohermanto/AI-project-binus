@@ -62,7 +62,13 @@
 }
 .gp__loading { display: flex; justify-content: center; padding: 60px 0; }
 
-.gp__timeline { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.gp__timeline {
+  position: relative; list-style: none; margin: 0; padding: 2px 8px 2px 0;
+  display: grid; gap: 22px;
+  max-height: calc(100vh - 220px); /* keep the journey from stretching the page */
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
 .gp__timeline::before {
   content: ''; position: absolute; left: 16px; top: 18px; bottom: 18px; width: 2px; background: var(--line);
 }

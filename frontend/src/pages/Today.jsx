@@ -18,7 +18,7 @@ export default function Today() {
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('due');
 
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);  
   const [completingId, setCompletingId] = useState(null); 
   const [error, setError] = useState(null);
