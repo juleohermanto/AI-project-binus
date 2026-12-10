@@ -1,0 +1,108 @@
+.garden { padding-top: 42px; }
+
+.garden__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.garden__head h1 { font-size: 40px; line-height: 1.15; }
+.garden__sub { margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+.garden__progress { min-width: 220px; text-align: right; }
+.garden__progress > span { font-size: 12px; color: var(--muted); }
+.garden__progress .progress { margin-top: 8px; }
+
+.garden__error {
+  margin: 4px 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(217, 107, 67, 0.1);
+  border: 1px solid rgba(217, 107, 67, 0.3);
+  color: var(--vermilion);
+  font-size: 13px;
+}
+.garden__loading { display: flex; justify-content: center; padding: 80px 0; }
+
+.garden__group { margin-bottom: 34px; }
+.garden__group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.garden__group-head h2 { font-size: 22px; color: var(--dark-sage); }
+.garden__group-head span { font-size: 12px; color: var(--muted); }
+
+.garden__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.gcard {
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: box-shadow .2s;
+}
+.gcard:hover { box-shadow: 0 6px 20px rgba(31, 61, 43, .08); }
+.gcard.is-locked { cursor: default; }
+.gcard.is-locked:hover { box-shadow: none; }
+
+.gcard__art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 160px;
+  padding-bottom: 14px;
+  border-radius: 10px;
+  background: var(--light-sage);
+  overflow: hidden;
+}
+
+/* Per-collection panel colours (owned cards only) */
+.gcard--the-little-greens .gcard__art { background: #E8F3EC; }       /* soft sage green */
+.gcard--the-desert-collection .gcard__art { background: #EFE3D2; }   /* soft sand/brown */
+.gcard--the-blooming-garden .gcard__art { background: #F6E3E6; }     /* soft blossom pink */
+.gcard--the-enchanted-collection .gcard__art { background: #ECE6F3; } /* soft lavender */
+
+/* Locked cards stay dark regardless of collection */
+.gcard.is-locked .gcard__art {
+  background: linear-gradient(160deg, #24402f, #15271c);
+}
+
+/* Locked silhouette: real plant shape kept, but blurred so the outline
+   stays readable while inner detail is hard to make out. */
+.gcard__silhouette img {
+  filter: brightness(0) blur(4px);
+  opacity: 0.5;
+}
+/* hide the drop-shadow blob the Plant component draws, so only the plant shows */
+.gcard__silhouette span[aria-hidden="true"] { display: none; }
+
+.gcard__name {
+  margin: 14px 2px 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dark-sage);
+}
+.gcard.is-locked .gcard__name { color: var(--muted); letter-spacing: 2px; }
+
+.gcard__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 2px;
+}
+.gcard__bar { flex: 1; background: var(--off-white-border); }
+.gcard__count { font-size: 12px; color: var(--muted); flex: none; }
+
+@media (max-width: 900px) {
+  .garden__grid { grid-template-columns: repeat(2, 1fr); }
+  .garden__head { flex-direction: column; align-items: flex-start; }
+  .garden__progress { text-align: left; width: 100%; }
+}
