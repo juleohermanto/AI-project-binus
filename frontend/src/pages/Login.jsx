@@ -92,7 +92,7 @@ export default function Login() {
                 <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
                 Remember me
               </label>
-              <button type="button" className="login__link" onClick={(e) => e.preventDefault()}>
+              <button type="button" className="login__link" onClick={() => navigate('/forgot-password')}>
                 Forgot password?
               </button>
             </div>

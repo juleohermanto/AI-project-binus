@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
 import Today from './pages/Today';
 import Focus from './pages/Focus';
 import Subscriptions from './pages/Subscriptions';
@@ -13,6 +14,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/" element={<RequireAuth><Today /></RequireAuth>} />
       <Route path="/focus/:id" element={<RequireAuth><Focus /></RequireAuth>} />
       <Route path="/garden" element={<RequireAuth><Garden /></RequireAuth>} />

@@ -67,7 +67,7 @@
 .login__link { border: 0; background: none; padding: 0; font-size: 13px; font-weight: 500; color: var(--sage); }
 
 .login__submit { height: 50px; width: 100%; margin-top: 4px; }
-.login__signup { text-align: center; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.login__signup { text-align: center; font-size: 13px; color: var(--muted); margin-top: 15px; }
 
 /* ── Right: art side ── */
 .login__art-side {
@@ -102,6 +102,29 @@
 }
 .signup__agree input { width: 15px; height: 15px; margin-top: 2px; accent-color: var(--sage); flex: none; }
 .signup__agree .login__link { display: inline; }
+
+/* Forgot-password extras (shared stylesheet) */
+.forgot__back {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; background: none; padding: 0; margin-bottom: 18px;
+  font-size: 13px; font-weight: 500; color: var(--sage);
+}
+.forgot__steps {
+  list-style: none; margin: 24px 0; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+}
+.forgot__step { display: flex; align-items: flex-start; gap: 12px; font-size: 13px; line-height: 1.4; color: var(--dark-sage); }
+.forgot__step-num {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--light-sage); color: var(--sage); font-size: 11px; font-weight: 600;
+}
+.forgot__hint { font-size: 12px; color: var(--muted); }
+.forgot__sent {
+  padding: 14px; border-radius: 10px; font-size: 13px; line-height: 1.5;
+  background: var(--light-sage); color: var(--dark-sage);
+}
 
 @media (max-width: 860px) {
   .login { grid-template-columns: 1fr; }
