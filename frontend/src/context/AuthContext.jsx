@@ -34,13 +34,24 @@ export function AuthProvider({ children }) {
       const token = await refreshAccessToken();
       if (!active) return;
       if (!token) {
+        // Refresh failed → session is gone; clear local state.
         localStorage.removeItem(STORAGE_KEY);
         setUser(null);
+        setBootstrapping(false);
+        return;
       }
-      setBootstrapping(false);
+      // Token restored → fetch the real profile so the UI shows verified data.
+      try {
+        const me = await apiFetch('/users/me');
+        if (!active) return;
+        persist(me.data);
+      } catch {
+        // Profile fetch failed but token is valid; keep the stored profile.
+      }
+      if (active) setBootstrapping(false);
     })();
     return () => { active = false; };
-  }, []);
+  }, [persist]);
 
   const login = useCallback(async ({ email, password }) => {
     const res = await apiFetch('/auth/login', {

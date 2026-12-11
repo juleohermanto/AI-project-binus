@@ -47,8 +47,8 @@ export default function AccountMenu() {
           <div className="account__head">
             <span className="account__avatar"><User size={18} /></span>
             <div className="account__who">
-              <span className="account__name">{user?.email ?? 'Signed in'}</span>
-              <span className="account__sub">Your account</span>
+              <span className="account__name">{user?.name ?? user?.email ?? 'Signed in'}</span>
+              <span className="account__sub">{user?.name ? user.email : 'Your account'}</span>
             </div>
           </div>
 
