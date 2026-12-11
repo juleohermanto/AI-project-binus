@@ -19,19 +19,14 @@ export function AuthProvider({ children }) {
   // should wait instead of bouncing to /login prematurely.
   const [bootstrapping, setBootstrapping] = useState(!!readStored());
 
-  // Persist the user profile so the UI (Account menu, guard) survives refresh.
-  // The access token lives in memory only; on a hard refresh it's recovered
-  // below via the refresh-token cookie.
+  // Persist the user profile so the UI survives refresh.
   const persist = useCallback((u) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(u));
     setUser(u);
   }, []);
 
-  // On load: if we think we're logged in (stored profile) but have no access
-  // token in memory, try to get one from the refresh cookie.
   useEffect(() => {
     let active = true;
-    // No stored session → nothing to restore (bootstrapping already starts false).
     if (!readStored()) {
       return () => { active = false; };
     }
@@ -39,7 +34,6 @@ export function AuthProvider({ children }) {
       const token = await refreshAccessToken();
       if (!active) return;
       if (!token) {
-        // Refresh failed → session is gone; clear local state.
         localStorage.removeItem(STORAGE_KEY);
         setUser(null);
       }
@@ -71,7 +65,6 @@ export function AuthProvider({ children }) {
   }, [persist]);
 
   const logout = useCallback(async () => {
-    // Best-effort: revoke the refresh-token cookie on the server, then clear locally.
     try {
       await apiFetch('/auth/logout', { method: 'POST', auth: false });
     } catch {

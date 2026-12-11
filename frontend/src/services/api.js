@@ -2,8 +2,8 @@
 const BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 
-// Access token kept in memory. Seed it from .env during local dev.
-let accessToken = import.meta.env.VITE_DEV_TOKEN ?? null;
+// Access token kept in memory only. Set on login/signup/refresh.
+let accessToken = null;
 
 export function setAccessToken(token) {
   accessToken = token;
