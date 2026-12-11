@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Check, Pause, Play, Volume2 } from 'lucide-react';
 import Header from '../components/Header';
 import Plant from '../components/Plant';
 import Spinner from '../components/Spinner';
 import { getTask } from '../services/tasks';
+import { getActiveSession, startSession, completeSession, clampDuration } from '../services/focus';
 import { ApiError } from '../services/api';
 import useSettings from '../hooks/useSettings';
 import './Focus.css';
 
-const STEP_SECONDS = 10 * 60;
 const pad = (n) => String(n).padStart(2, '0');
+const stepSeconds = (step) => clampDuration(step?.minutes) * 60;
 
 function useBrownNoise(on) {
   useEffect(() => {
@@ -45,12 +46,16 @@ export default function Focus() {
   const [error, setError] = useState(null);
 
   const [current, setCurrent] = useState(0);
-  const [seconds, setSeconds] = useState(STEP_SECONDS);
+  const [seconds, setSeconds] = useState(0);
   const [running, setRunning] = useState(false);
   const [noise, setNoise] = useState(settings.focusSoundDefault);
+
+  const [session, setSession] = useState(null);     // active focus session
+  const [saving, setSaving] = useState(false);       // a complete/advance call is in flight
+  const sessionRef = useRef(null);                   // latest session id for cleanup
   useBrownNoise(noise);
 
-  // Load the task from the API.
+  // Load the task + establish a focus session (resume active, or start one).
   useEffect(() => {
     let active = true;
     (async () => {
@@ -60,7 +65,26 @@ export default function Focus() {
         const data = await getTask(id);
         if (!active) return;
         setTask(data);
-        setCurrent(data.done ?? 0); // resume at first unfinished step
+
+        // Resume from the first unfinished step.
+        const startIndex = data.done ?? 0;
+        setCurrent(startIndex);
+        setSeconds(stepSeconds(data.steps[startIndex]));
+
+        // Reuse an existing active session if it belongs to this task; otherwise
+        // start a new session for the current step.
+        const existing = await getActiveSession();
+        if (!active) return;
+        let s = existing && existing.task?.id === data.id ? existing : null;
+        if (!s) {
+          const step = data.steps[startIndex];
+          if (step) {
+            s = await startSession({ taskId: data.id, microStepId: step.id, durationMinutes: step.minutes });
+          }
+        }
+        if (!active) return;
+        setSession(s);
+        sessionRef.current = s?.id ?? null;
         setRunning(true);
       } catch (err) {
         if (active) {
@@ -69,7 +93,7 @@ export default function Focus() {
               ? 'This task could not be found.'
               : err instanceof ApiError
                 ? err.message
-                : 'Could not load this task.'
+                : 'Could not load this focus session.'
           );
         }
       } finally {
@@ -79,7 +103,7 @@ export default function Focus() {
     return () => { active = false; };
   }, [id]);
 
-  // Countdown — only runs once a task is loaded and the timer is running.
+  // Countdown — runs while the timer is on and a task is loaded.
   useEffect(() => {
     if (!running || !task) return;
     const t = setInterval(() => setSeconds((s) => Math.max(0, s - 1)), 1000);
@@ -112,11 +136,43 @@ export default function Focus() {
   }
 
   const total = task.steps.length;
+  const currentStep = task.steps[current];
+  const stepTotal = stepSeconds(currentStep);
 
-  const completeStep = () => {
-    if (current + 1 >= total) return navigate('/');
-    setCurrent(current + 1);
-    setSeconds(STEP_SECONDS);
+  // Complete the current step (persists to backend), then advance or finish.
+  const completeStep = async () => {
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      // Complete the active session; backend marks the micro-step done too.
+      if (session?.id) {
+        await completeSession(session.id, true);
+      }
+
+      const nextIndex = current + 1;
+      if (nextIndex >= total) {
+        setSession(null);
+        sessionRef.current = null;
+        return navigate('/');
+      }
+
+      // Start a session for the next step.
+      const nextStep = task.steps[nextIndex];
+      const nextSession = await startSession({
+        taskId: task.id,
+        microStepId: nextStep.id,
+        durationMinutes: nextStep.minutes,
+      });
+      setSession(nextSession);
+      sessionRef.current = nextSession?.id ?? null;
+      setCurrent(nextIndex);
+      setSeconds(stepSeconds(nextStep));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not save your progress. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const start = Math.max(0, current - 1);
@@ -133,12 +189,17 @@ export default function Focus() {
               <Plant variant={task.plant ?? task.id} size={350} />
             </div>
             <div className="focus__timer">{pad(Math.floor(seconds / 60))}:{pad(seconds % 60)}</div>
-            <div className="progress"><span style={{ width: `${(1 - seconds / STEP_SECONDS) * 100}%` }} /></div>
+            <div className="progress"><span style={{ width: `${stepTotal ? (1 - seconds / stepTotal) * 100 : 0}%` }} /></div>
+            {session?.motivationalMessage && (
+              <p className="focus__motivation">{session.motivationalMessage}</p>
+            )}
             <div className="focus__buttons">
-              <button className="btn btn--primary" onClick={() => setRunning(!running)}>
+              <button className="btn btn--primary" onClick={() => setRunning(!running)} disabled={saving}>
                 {running ? <Pause size={16} /> : <Play size={16} />} {running ? 'Pause' : 'Resume'}
               </button>
-              <button className="btn" onClick={completeStep}><Check size={16} /> Complete step</button>
+              <button className="btn" onClick={completeStep} disabled={saving}>
+                {saving ? <Spinner size={16} /> : <><Check size={16} /> Complete step</>}
+              </button>
             </div>
           </section>
 

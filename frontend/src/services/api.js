@@ -9,6 +9,10 @@ export function setAccessToken(token) {
   accessToken = token;
 }
 
+export function getAccessToken() {
+  return accessToken;
+}
+
 // Carries the backend's { code, message, details } error envelope.
 export class ApiError extends Error {
   constructor(message, { status, code, details } = {}) {
@@ -20,10 +24,11 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch(path, { method = 'GET', body, auth = true, headers } = {}) {
+// Low-level request. `retry` guards against infinite refresh loops.
+async function request(path, { method = 'GET', body, auth = true, headers } = {}, retry = true) {
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
-    credentials: 'include',
+    credentials: 'include', // send/receive the refresh_token cookie
     headers: {
       ...(body ? { 'Content-Type': 'application/json' } : {}),
       ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
@@ -38,11 +43,20 @@ export async function apiFetch(path, { method = 'GET', body, auth = true, header
   try {
     payload = await res.json();
   } catch {
-    // non-JSON response
+    // non-JSON response (e.g. network/proxy error page)
   }
 
   if (!res.ok) {
     const err = payload?.error ?? {};
+
+    // Access token expired → refresh once, then retry the original request.
+    if (res.status === 401 && err.code === 'ACCESS_TOKEN_EXPIRED' && auth && retry) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        return request(path, { method, body, auth, headers }, false);
+      }
+    }
+
     throw new ApiError(err.message ?? `Request failed (${res.status})`, {
       status: res.status,
       code: err.code,
@@ -51,4 +65,30 @@ export async function apiFetch(path, { method = 'GET', body, auth = true, header
   }
 
   return payload; // { data, meta? }
+}
+
+export function apiFetch(path, options = {}) {
+  return request(path, options, true);
+}
+
+// Ask the backend for a fresh access token using the refresh-token cookie.
+// Returns the new token on success, or null if refresh failed (not logged in).
+export async function refreshAccessToken() {
+  try {
+    const res = await fetch(`${BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      setAccessToken(null);
+      return null;
+    }
+    const payload = await res.json();
+    const token = payload?.data?.accessToken ?? null;
+    setAccessToken(token);
+    return token;
+  } catch {
+    setAccessToken(null);
+    return null;
+  }
 }
