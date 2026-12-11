@@ -4,6 +4,11 @@ AI-powered anti-procrastination & task management assistant — Group 7.
 
 Aplikasi ini mengubah brain dump yang berantakan menjadi tugas terprioritaskan dan micro-step 5–15 menit, lalu menemani pengguna menyelesaikannya lewat fokus timer dan visual pertumbuhan tanaman.
 
+## Link Demo Live
+
+- **Frontend (Web App):** 
+- **Backend (REST API):** 
+
 ## Struktur Folder Proyek
 
 ```text
@@ -26,6 +31,15 @@ AI-project-binus/
 ├── .gitignore
 └── README.md
 ```
+
+## Frontend
+
+Jalankan aplikasi antarmuka pada terminal terpisah:
+
+```bash
+cd frontend
+npm install
+npm run dev
 
 ## Backend
 
