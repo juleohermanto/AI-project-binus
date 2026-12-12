@@ -43,13 +43,17 @@ export function mapTask(task) {
     minutes: task.estimatedMinutes,
     due,
     dueRank: DUE_RANK[due] ?? 3,
+    deadline: task.deadline ?? null, // raw ISO, for editing
     priority: PRIORITY_FROM_LEVEL[task.priorityLevel] ?? 'medium',
+    priorityScore: task.priorityScore ?? null,
     plant: task.id, // Plant.jsx hashes this to pick an image
     steps,
     done: task.progress?.completedSteps ?? 0,
+    totalSteps: task.progress?.totalSteps ?? steps.length,
     next: task.nextMicroStep?.title ?? 'All steps done',
     status: task.status,
     isCompleted: task.isCompleted,
+    completedAt: task.completedAt ?? null,
     // keep accent consistent with the old mock palette by priority
     accent:
       task.priorityLevel === 'HIGH'
@@ -87,4 +91,15 @@ export async function completeTask(id) {
 export async function getTask(id) {
   const payload = await apiFetch(`/tasks/${id}`);
   return mapTask(payload.data);
+}
+
+// Edit a task (title / priorityScore / deadline). Returns the updated task.
+export async function updateTask(id, fields) {
+  const payload = await apiFetch(`/tasks/${id}`, { method: 'PATCH', body: fields });
+  return mapTask(payload.data);
+}
+
+// Permanently delete a task.
+export async function deleteTask(id) {
+  await apiFetch(`/tasks/${id}`, { method: 'DELETE' });
 }

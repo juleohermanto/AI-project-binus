@@ -92,3 +92,5 @@
 .focus__error .btn {
   min-width: 160px;
 }
+
+.focus__motivation { margin-top: 14px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--sage); font-style: italic; }

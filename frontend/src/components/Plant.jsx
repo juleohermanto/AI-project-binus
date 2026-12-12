@@ -1,21 +1,21 @@
+import { resolvePlant } from '../data/plants';
+
 const modules = import.meta.glob('../assets/plants/*.{svg,png,webp,jpg}', {
   eager: true,
   import: 'default',
 });
 
-const plants = Object.fromEntries(
+// Map file key (e.g. "row-1-column-1") -> image URL.
+const images = Object.fromEntries(
   Object.entries(modules).map(([path, url]) => [
     path.split('/').pop().replace(/\.\w+$/, ''),
     url,
   ])
 );
-const names = Object.keys(plants);
-const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export default function Plant({ variant, size = 130, alt = '' }) {
-  const key = plants[variant]
-    ? variant
-    : names[(typeof variant === 'number' ? variant : hash(variant)) % names.length];
+  const entry = resolvePlant(variant);
+  const src = images[entry.key];
 
   return (
     <span style={{ position: 'relative', display: 'block', zIndex: 1 }}>
@@ -28,11 +28,11 @@ export default function Plant({ variant, size = 130, alt = '' }) {
         }}
       />
       <img
-        src={plants[key]}
-        alt={alt}
+        src={src}
+        alt={alt || entry.name}
         style={{
-        position: 'relative', bottom: size * 0.05, zIndex: 1,
-        display: 'block', height: size, width: 'auto',
+          position: 'relative', bottom: size * 0.05, zIndex: 1,
+          display: 'block', height: size, width: 'auto',
         }}
       />
     </span>

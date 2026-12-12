@@ -46,3 +46,30 @@
 .task-card.is-done { opacity: 0.72; }
 .task-card.is-done .task-card__title { text-decoration: line-through; text-decoration-color: var(--muted); }
 .task-card.is-done .task-card__next { color: var(--sage); }
+
+/* Edit mode */
+.task-card__actions button.task-card__edit.is-active {
+  background: var(--sage);
+  color: #fff;
+  border-color: var(--sage);
+}
+.task-card.is-editing { cursor: default; }
+
+.task-card__edit-body { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
+.task-card__edit-field { display: flex; flex-direction: column; gap: 6px; }
+.task-card__edit-field > span { font-size: 11px; font-weight: 500; color: var(--muted); }
+.task-card__edit-field input {
+  height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--off-white); font: inherit; font-size: 13px; color: var(--dark-sage); outline: none;
+}
+.task-card__edit-field input:focus { border-color: var(--sage); }
+
+.task-card__priority { display: flex; gap: 6px; }
+.task-card__prio {
+  flex: 1; height: 34px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--off-white); font-size: 12px; color: var(--muted);
+}
+.task-card__prio.is-on { background: var(--light-sage); border-color: var(--sage); color: var(--sage); font-weight: 500; }
+
+.task-card__edit-actions { display: flex; gap: 8px; margin-top: 4px; }
+.task-card__edit-actions .btn { flex: 1; height: 38px; font-size: 12px; }

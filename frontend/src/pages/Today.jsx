@@ -6,7 +6,7 @@ import CalendarPanel from '../components/CalendarPanel';
 import AiPanel from '../components/AiPanel';
 import TaskCard from '../components/TaskCard';
 import Spinner from '../components/Spinner';
-import { listTasks, submitBrainDump, completeTask } from '../services/tasks';
+import { listTasks, submitBrainDump, completeTask, updateTask, deleteTask } from '../services/tasks';
 import { ApiError } from '../services/api';
 import './Today.css';
 
@@ -18,12 +18,12 @@ export default function Today() {
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('due');
 
-  const [loading, setLoading] = useState(true);   // initial task load
-  const [sending, setSending] = useState(false);  // brain dump in flight
-  const [completingId, setCompletingId] = useState(null); // which task is completing
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);  
+  const [completingId, setCompletingId] = useState(null); 
+  const [savingId, setSavingId] = useState(null);
   const [error, setError] = useState(null);
 
-  // Task 2: load tasks from the API on mount.
   useEffect(() => {
     let active = true;
     (async () => {
@@ -41,7 +41,6 @@ export default function Today() {
     return () => { active = false; };
   }, []);
 
-  // Task 1: brain dump -> create tasks -> prepend to the list.
   const handleBrainDump = async (text) => {
     setSending(true);
     setError(null);
@@ -55,7 +54,6 @@ export default function Today() {
     }
   };
 
-  // Task 3: mark a task complete.
   const handleComplete = async (task) => {
     setCompletingId(task.id);
     setError(null);
@@ -66,6 +64,36 @@ export default function Today() {
       setError(err instanceof ApiError ? err.message : 'Could not complete the task.');
     } finally {
       setCompletingId(null);
+    }
+  };
+
+  // Section 4: edit a task (title / priority / deadline) → PATCH /tasks/:id.
+  // Returns true on success so the card can close edit mode.
+  const handleSave = async (task, fields) => {
+    setSavingId(task.id);
+    setError(null);
+    try {
+      const updated = await updateTask(task.id, fields);
+      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      return true;
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not save your changes.');
+      return false;
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  // Section 4: permanently delete → DELETE /tasks/:id, then remove from view.
+  const handleDelete = async (task) => {
+    setError(null);
+    const prev = tasks;
+    setTasks((all) => all.filter((x) => x.id !== task.id)); // optimistic
+    try {
+      await deleteTask(task.id);
+    } catch (err) {
+      setTasks(prev); // rollback on failure
+      setError(err instanceof ApiError ? err.message : 'Could not delete the task.');
     }
   };
 
@@ -96,7 +124,10 @@ export default function Today() {
       <main className="page today">
         <section className="today__hero">
           <h1 className="serif">A little progress, every day.</h1>
-          <p>Three tasks. One small step at a time. You’ve got this.</p>
+          <p>
+            {tasks.length > 0 && `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}. `}
+            One small step at a time. You’ve got this.
+          </p>
         </section>
 
         <div className="today__layout">
@@ -151,11 +182,11 @@ export default function Today() {
                     key={t.id}
                     task={t}
                     isCompleting={completingId === t.id}
+                    isSaving={savingId === t.id}
                     onOpen={(task) => navigate(`/focus/${task.id}`)}
-                    onEdit={() => {
-                      // TODO: wire task editing to PATCH /tasks/:id
-                    }}
-                    onDelete={(task) => setTasks((all) => all.filter((x) => x.id !== task.id))}
+                    onEdit={() => {}}
+                    onSave={handleSave}
+                    onDelete={handleDelete}
                     onComplete={handleComplete}
                   />
                 ))}
