@@ -73,3 +73,11 @@
 
 .task-card__edit-actions { display: flex; gap: 8px; margin-top: 4px; }
 .task-card__edit-actions .btn { flex: 1; height: 38px; font-size: 12px; }
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .task-card { padding: 18px 16px; }
+  .task-card__title { margin-top: 30px; font-size: 18px; }
+  .task-card__desc { margin-top: 18px; min-height: 0; }
+  .task-card__meta { margin: 18px 0 8px; }
+}

@@ -67,3 +67,11 @@
   display: grid; place-items: center;
   background: var(--light-sage); color: var(--sage);
 }
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .account__panel {
+    width: min(300px, calc(100vw - 28px));
+    right: 0;
+  }
+}

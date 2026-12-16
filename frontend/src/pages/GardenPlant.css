@@ -105,3 +105,11 @@
   .gp__layout { grid-template-columns: 1fr; }
   .gp__card { position: static; }
 }
+
+@media (max-width: 640px) {
+  .gp__name { font-size: 26px; }
+  .gp__journey-head h1 { font-size: 26px; }
+  .gp__art { height: 220px; }
+  .gp__rowcard { padding: 16px; }
+  .gp__timeline { max-height: none; overflow-y: visible; }
+}

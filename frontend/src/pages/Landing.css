@@ -79,3 +79,20 @@
 @media (max-width: 900px) {
   .landing__hero { grid-template-columns: 1fr; }
 }
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .landing__nav {
+    height: auto; min-height: 64px; flex-wrap: wrap; gap: 10px;
+    padding: 12px clamp(16px, 4vw, 20px);
+  }
+  .landing__name { font-size: 24px; }
+  .landing__tagline { display: none; }               /* secondary, drop on phone */
+  .landing__nav-actions { gap: 10px; }
+  .landing__nav-actions .btn { height: 38px; padding: 0 14px; }
+
+  .landing__hero { gap: 32px; padding: 32px clamp(16px, 4vw, 20px) 48px; }
+  .landing__hero-copy > p { font-size: 15px; }
+  .landing__hero-art { min-height: 360px; padding: 28px; border-radius: 22px; }
+  .landing__hero-caption h2 { font-size: 24px; }
+}

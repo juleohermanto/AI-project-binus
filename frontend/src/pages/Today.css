@@ -81,3 +81,20 @@
   font-weight: 500;
   cursor: pointer;
 }
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .today__hero { padding: 28px 0 20px; }
+  .today__hero h1 { font-size: 30px; }
+  .today__title h2 { font-size: 20px; }
+
+  .filters { flex-wrap: wrap; gap: 4px; padding: 8px; }
+  .filters__divider { display: none; }
+  .filters__sort { margin-left: 0; width: 100%; justify-content: flex-end; gap: 10px; padding-right: 4px; }
+
+  .today__grid {
+    grid-template-columns: 1fr;
+    row-gap: 80px;
+    padding-top: 56px;
+  }
+}

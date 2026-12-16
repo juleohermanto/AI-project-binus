@@ -94,3 +94,20 @@
 }
 
 .focus__motivation { margin-top: 14px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--sage); font-style: italic; }
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .page.focus { padding-top: 32px; }
+  .focus__grid { gap: 36px; }
+  .focus__plant { height: 320px; padding-bottom: 24px; }
+  .focus__plant::before { height: 320px; }
+  .focus__timer { font-size: 58px; margin: 4px 0 14px; }
+  .focus__steps h1 { font-size: 24px; }
+  .timeline__item.is-current h3 { font-size: 18px; }
+
+  .focus__footer {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    margin-top: 20px;
+  }
+}

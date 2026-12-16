@@ -33,6 +33,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .page { padding: 0 clamp(20px, 3vw, 45px) 48px; }
 .serif { font-family: var(--font-serif); font-weight: 400; }
 
+@media (max-width: 640px) {
+  .page { padding: 0 16px 40px; }
+}
+
 .chip {
   display: inline-block;
   padding: 5px 10px;

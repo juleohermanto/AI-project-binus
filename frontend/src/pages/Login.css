@@ -145,3 +145,12 @@
   .login__art-side { display: none; }
   .login__form-wrap { max-width: 420px; }
 }
+
+@media (max-width: 640px) {
+  .login { padding: 0 16px 16px; gap: 16px; }
+  .login__brand { margin: 0 -16px; height: 64px; }
+  .login__name { font-size: 24px; }
+  .login__tagline { display: none; }
+  .login__form-wrap h1 { font-size: 32px; }
+  .login__form { margin-top: 24px; gap: 16px; }
+}
