@@ -6,7 +6,6 @@ import CalendarPanel from '../components/CalendarPanel';
 import AiPanel from '../components/AiPanel';
 import TaskCard from '../components/TaskCard';
 import Spinner from '../components/Spinner';
-import ConfirmDialog from '../components/ConfirmDialog';
 import { listTasks, submitBrainDump, completeTask, updateTask, deleteTask, taskDateKey } from '../services/tasks';
 import { ApiError } from '../services/api';
 import './Today.css';
@@ -37,7 +36,6 @@ export default function Today() {
   const [savingId, setSavingId] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
-  const [taskToDelete, setTaskToDelete] = useState(null); 
 
   useEffect(() => {
     let active = true;
@@ -109,11 +107,8 @@ export default function Today() {
     }
   };
 
-  const handleDelete = (task) => setTaskToDelete(task);
-
-  const confirmDelete = async () => {
-    const task = taskToDelete;
-    setTaskToDelete(null);
+  // Delete is confirmed inline on the card now, so this performs it directly.
+  const handleDelete = async (task) => {
     if (!task) return;
     setError(null);
     const prev = tasks;
@@ -163,7 +158,7 @@ export default function Today() {
 
   return (
     <>
-      <Header />
+      <Header tabs />
       <main className="page today">
         <section className="today__hero">
           <h1 className="serif">A little progress, every day.</h1>
@@ -258,17 +253,6 @@ export default function Today() {
             )}
           </section>
         </div>
-
-        <ConfirmDialog
-          open={!!taskToDelete}
-          title="Delete this task?"
-          message={taskToDelete ? `“${taskToDelete.title}” and its steps will be permanently removed. This can't be undone.` : ''}
-          confirmLabel="Delete"
-          cancelLabel="Cancel"
-          danger
-          onConfirm={confirmDelete}
-          onCancel={() => setTaskToDelete(null)}
-        />
       </main>
     </>
   );

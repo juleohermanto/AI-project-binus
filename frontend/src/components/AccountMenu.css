@@ -71,7 +71,22 @@
 /* ── Mobile ── */
 @media (max-width: 640px) {
   .account__panel {
-    width: min(300px, calc(100vw - 28px));
-    right: 0;
+    position: fixed;
+    top: 64px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
   }
+  .account__panel::before { right: 20px; }
+  .header .account__trigger {
+    height: auto; min-width: 0; padding: 0;
+    border: 0; background: none;
+    color: var(--muted);
+    display: grid; place-items: center;
+  }
+  .header .account__trigger.is-open { color: var(--sage); }
+  .header .account__trigger svg { width: 18px; height: 18px; }
+  .account__label { display: none; }
 }

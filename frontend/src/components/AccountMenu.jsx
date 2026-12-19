@@ -10,18 +10,20 @@ export default function AccountMenu() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
-  // Close on outside click and on Escape.
   useEffect(() => {
     if (!open) return;
     const onDown = (e) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
     };
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    const onScroll = () => setOpen(false);
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScroll);
     };
   }, [open]);
 
@@ -39,7 +41,7 @@ export default function AccountMenu() {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <User size={14} /> Account
+        <User size={14} /> <span className="account__label">Account</span>
       </button>
 
       {open && (

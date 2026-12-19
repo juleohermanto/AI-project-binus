@@ -107,9 +107,14 @@
 }
 
 @media (max-width: 640px) {
-  .gp__name { font-size: 26px; }
+  .gp { padding-top: 0; }
+  .gp__back { margin-top: 16px; margin-bottom: 12px; }
+  .gp__card { padding: 14px; border-radius: 20px; }
+  .gp__art { height: 280px; border-radius: 14px; }
+  .gp__name { margin-top: 14px; font-size: 30px; }
+  .gp__journey-head { margin-bottom: 16px; }
   .gp__journey-head h1 { font-size: 26px; }
-  .gp__art { height: 220px; }
-  .gp__rowcard { padding: 16px; }
+  .gp__rowcard { padding: 14px; border-radius: 16px; }
+  .gp__rowtop h3 { font-size: 17px; font-family: var(--font-serif); font-weight: 400; }
   .gp__timeline { max-height: none; overflow-y: visible; }
 }

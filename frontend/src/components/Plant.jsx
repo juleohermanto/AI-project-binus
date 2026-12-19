@@ -5,7 +5,6 @@ const modules = import.meta.glob('../assets/plants/*.{svg,png,webp,jpg}', {
   import: 'default',
 });
 
-// Map file key (e.g. "row-1-column-1") -> image URL.
 const images = Object.fromEntries(
   Object.entries(modules).map(([path, url]) => [
     path.split('/').pop().replace(/\.\w+$/, ''),

@@ -34,7 +34,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .serif { font-family: var(--font-serif); font-weight: 400; }
 
 @media (max-width: 640px) {
-  .page { padding: 0 16px 40px; }
+  /* stop overhanging card art / scrolling filters from making the document
+     wider than the viewport, which throws auto-centering off to the left */
+  html, body { overflow-x: hidden; }
+  /* drop the reserved scrollbar gutter on phones — it creates an asymmetric
+     right-side gap that makes content look pushed right / clipped */
+  html { scrollbar-gutter: auto; }
+
+  .page {
+    /* center the 480px column the SAME way as the header, so they never
+       diverge at in-between widths (full-width box + symmetric gutters) */
+    max-width: none;
+    margin: 0;
+    padding-left: max(18px, calc((100% - 480px) / 2 + 18px));
+    padding-right: max(18px, calc((100% - 480px) / 2 + 18px));
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .chip {

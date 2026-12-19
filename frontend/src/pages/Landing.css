@@ -83,16 +83,34 @@
 /* ── Mobile ── */
 @media (max-width: 640px) {
   .landing__nav {
-    height: auto; min-height: 64px; flex-wrap: wrap; gap: 10px;
-    padding: 12px clamp(16px, 4vw, 20px);
+    position: sticky; top: 0;
+    height: auto; min-height: 60px; gap: 8px;
+    padding: 12px 18px;
   }
   .landing__name { font-size: 24px; }
-  .landing__tagline { display: none; }               /* secondary, drop on phone */
-  .landing__nav-actions { gap: 10px; }
-  .landing__nav-actions .btn { height: 38px; padding: 0 14px; }
+  .landing__tagline { display: none; }
+  .landing__nav-actions { gap: 10px; margin-left: auto; }
+  .landing__login { font-size: 14px; }
+  .landing__nav-actions .btn { height: 38px; padding: 0 16px; }
 
-  .landing__hero { gap: 32px; padding: 32px clamp(16px, 4vw, 20px) 48px; }
+  .landing__hero {
+    display: block;
+    max-width: 480px;
+    padding: 0 18px 40px;
+  }
+  .landing__hero-copy { gap: 14px; }
+  .landing__hero-copy h1 { font-size: 38px; margin: 28px 0 0; }
   .landing__hero-copy > p { font-size: 15px; }
-  .landing__hero-art { min-height: 360px; padding: 28px; border-radius: 22px; }
-  .landing__hero-caption h2 { font-size: 24px; }
+
+  .landing__demo { max-width: none; border-radius: 20px; padding: 16px; }
+  .landing__hero-cta { margin: 18px 0; }
+
+  .landing__hero-art {
+    min-height: 0;
+    margin-top: 8px;
+    padding: 28px 16px;
+    border-radius: 24px;
+    gap: 6px;
+  }
+  .landing__hero-caption h2 { font-size: 26px; }
 }

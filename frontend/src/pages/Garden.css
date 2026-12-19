@@ -104,14 +104,12 @@
 
 /* ── Mobile ── */
 @media (max-width: 640px) {
-  .garden__head h1 { font-size: 30px; }
-  .garden__group-head h2 { font-size: 19px; }
-  .garden__grid { gap: 14px; }
-  .gcard { padding: 12px; }
-  .gcard__art { height: 128px; }
-  .gcard__name { font-size: 14px; }
-}
-
-@media (max-width: 420px) {
-  .garden__grid { grid-template-columns: 1fr; }
+  .garden__head h1 { font-size: 34px;}
+  .garden__group { margin-bottom: 26px; }
+  .garden__group-head h2 { font-size: 26px; }
+  .garden__grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .gcard { padding: 10px; border-radius: 18px; }
+  .gcard__art { height: 126px; }
+  .gcard__art img { max-height: 86px; width: auto; }
+  .gcard__name { margin: 8px 2px 6px; font-size: 14px; }
 }

@@ -54,7 +54,7 @@ export default function Focus() {
   const [session, setSession] = useState(null);    
   const [saving, setSaving] = useState(false);
   const sessionRef = useRef(null);                   
-  useBrownNoise(noise);
+  useBrownNoise(noise && running);
 
   useEffect(() => {
     let active = true;
@@ -75,11 +75,8 @@ export default function Focus() {
 
         let s = null;
         if (existing && existing.task?.id === data.id) {
-          // Active session already belongs to this task → resume it.
           s = existing;
         } else {
-          // An active session from a different task would block a new one
-          // (backend allows only one at a time). Cancel it first.
           if (existing?.id) {
             await cancelSession(existing.id);
             if (!active) return;
@@ -119,7 +116,7 @@ export default function Focus() {
   if (loading) {
     return (
       <>
-        <Header />
+        <Header minimal />
         <main className="focus page">
           <div className="focus__loading"><Spinner size={24} label="Loading your focus session…" /></div>
         </main>
@@ -130,7 +127,7 @@ export default function Focus() {
   if (error || !task) {
     return (
       <>
-        <Header />
+        <Header minimal />
         <main className="focus page">
           <div className="focus__error">
             <p>{error ?? 'Task unavailable.'}</p>
@@ -185,7 +182,7 @@ export default function Focus() {
 
   return (
     <>
-      <Header locked={running} />
+      <Header locked={running} minimal />
       <main className="focus page">
         <div className="focus__grid">
           <section className="focus__stage">

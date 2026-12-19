@@ -56,7 +56,13 @@
 /* ── Mobile ── */
 @media (max-width: 640px) {
   .settings__panel {
-    width: min(300px, calc(100vw - 28px));
-    right: 0;
+    position: fixed;
+    top: 64px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
   }
+  .settings__panel::before { right: 56px; }
 }

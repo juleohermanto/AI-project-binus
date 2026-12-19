@@ -71,7 +71,7 @@ export default function GardenPlant() {
 
   return (
     <>
-      <Header />
+      <Header tabs />
       <main className={`page gp ${collectionClass(plant.collection)}`}>
        <div className="gp__inner">
         <button className="gp__back" onClick={() => navigate('/garden')}>
