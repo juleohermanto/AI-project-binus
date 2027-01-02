@@ -57,3 +57,17 @@
 .help__step-desc { font-size: 11px; line-height: 1.5; color: var(--muted); }
 
 .help__support { opacity: 0.7; } /* placeholder — not yet active */
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .help__panel {
+    position: fixed;
+    top: 64px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+  }
+  .help__panel::before { right: 22px; }
+}

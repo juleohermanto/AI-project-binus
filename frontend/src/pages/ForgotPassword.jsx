@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Leaf, ChevronLeft } from 'lucide-react';
 import Plant from '../components/Plant';
 import Spinner from '../components/Spinner';
-import './Login.css'; // shared styles so the auth pages match exactly
+import './Login.css'; 
 
 const STEPS = [
   'Enter your email address below.',

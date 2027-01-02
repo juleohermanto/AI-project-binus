@@ -54,7 +54,7 @@ export default function Garden() {
 
   return (
     <>
-      <Header />
+      <Header tabs />
       <main className="page garden">
         <div className="garden__head">
           <div>

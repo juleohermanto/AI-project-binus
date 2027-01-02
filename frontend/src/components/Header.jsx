@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom';
-import { Lock } from 'lucide-react';
+import { Lock, ChevronLeft } from 'lucide-react';
 import SettingsMenu from './SettingsMenu';
 import AccountMenu from './AccountMenu';
 import HelpMenu from './HelpMenu';
+import MobileTabs from './MobileTabs';
 import './Header.css';
 
 const links = [
@@ -10,10 +11,13 @@ const links = [
   { to: '/garden', label: 'My garden' },
 ];
 
-export default function Header({ locked = false }) {
-  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+export default function Header({ locked = false, tabs = false, minimal = false }) {
+  const now = new Date();
+  const today = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const todayShort = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
   return (
+    <>
     <header className="header">
       <div className="header__brand">
         <span className="header__logo"><img src="/image.png" alt="SekaRin logo" /></span>
@@ -39,13 +43,26 @@ export default function Header({ locked = false }) {
       <div className="header__right">
         {locked ? (
           <div className="header__lock"><Lock size={14} /> Pause to navigate</div>
+        ) : minimal ? (
+          <NavLink to="/today" className="header__lock header__back">
+            <ChevronLeft size={14} /> Back to Today
+          </NavLink>
         ) : (
-          <span className="header__date">{today}</span>
+          <span className="header__date">
+            <span className="header__date-full">{today}</span>
+            <span className="header__date-short">{todayShort}</span>
+          </span>
         )}
-        <HelpMenu />
-        <SettingsMenu />
-        <AccountMenu />
+        {!minimal && (
+          <>
+            <HelpMenu />
+            <SettingsMenu />
+            <AccountMenu />
+          </>
+        )}
       </div>
     </header>
+    {tabs && <MobileTabs />}
+    </>
   );
 }
